@@ -6,6 +6,7 @@ M.s = {
   diff_split = 'vsplit',
   diff_tool = 'auto', -- 'diffview', 'codediff', or 'auto'
   comment_split = 'split',
+  comment_wrap = false,
   comment_hunk = true,
   comments_quickfix = 'fill', -- 'jump', 'fill' or false
   open_command = 'open',

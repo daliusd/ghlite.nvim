@@ -88,4 +88,40 @@ T['ask_comment opens the prompt with the send key and optional body and purpose'
   expect.equality(calls[2].content, { calls[2].prompt, 'old', 'body' })
 end
 
+T['comment_wrap'] = MiniTest.new_set({ parametrize = { { 'split' }, { '' } } })
+
+T['comment_wrap']['wraps only the comment editor when enabled'] = function(split)
+  local config = require('ghlite.config')
+  local utils = require('ghlite.utils')
+  local original = config.s.comment_wrap
+  vim.cmd.tabnew()
+  local source_win = vim.api.nvim_get_current_win()
+  local source_buf = vim.api.nvim_get_current_buf()
+  vim.wo.wrap = false
+
+  local function editor_wrap(enabled)
+    config.s.comment_wrap = enabled
+    utils.get_comment('Test comment', split, nil, { '', '' }, 'c<CR>', function() end)
+    local wrap = vim.wo.wrap
+    local editor = vim.api.nvim_get_current_buf()
+    if split == '' then
+      vim.api.nvim_set_current_buf(source_buf)
+    else
+      vim.cmd.close()
+    end
+    vim.api.nvim_buf_delete(editor, { force = true })
+    return wrap
+  end
+
+  local disabled_wrap = editor_wrap(false)
+  local enabled_wrap = editor_wrap(true)
+  local restored_wrap = vim.wo[source_win].wrap
+  vim.cmd.tabclose()
+  config.s.comment_wrap = original
+
+  expect.equality(disabled_wrap, false)
+  expect.equality(enabled_wrap, true)
+  expect.equality(restored_wrap, false)
+end
+
 return T

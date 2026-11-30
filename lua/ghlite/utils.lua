@@ -166,6 +166,9 @@ function M.get_comment(buf_name, split_command, prompt, content, key_binding, ca
     vim.api.nvim_command(split_command)
   end
   vim.api.nvim_set_current_buf(buf)
+  if config.s.comment_wrap then
+    vim.wo[0][0].wrap = true
+  end
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, content)
   vim.api.nvim_win_set_cursor(0, { 2, 0 })
 
